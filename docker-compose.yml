@@ -1,0 +1,32 @@
+﻿services:
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: grade-inteligente-api
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - ./api:/app
+    ports:
+      - "8000:8000"
+    environment:
+      - DJANGO_DEBUG=1
+      - DJANGO_SECRET_KEY=dev-secret-key
+      - DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,0.0.0.0
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    container_name: grade-inteligente-web
+    command: sh -c "npm install && npm run dev -- --hostname 0.0.0.0 --port 3000"
+    volumes:
+      - ./web:/app
+      - /app/node_modules
+      - /app/.next
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
