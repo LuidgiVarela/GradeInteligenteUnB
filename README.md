@@ -1,57 +1,90 @@
+<div align="center">
+
 # Grade Inteligente UnB
 
-Base funcional full-stack com Django + DRF (API) e Next.js + TypeScript (web), rodando com Docker Compose.
+**Sua próxima grade começa antes da matrícula.**
 
-## Requisitos
-- Docker Desktop
-- Docker Compose
+Uma plataforma para estudantes da Universidade de Brasília pesquisarem turmas,
+organizarem a semana e identificarem conflitos de horário em uma única tela.
 
-## Subir projeto
-```bash
-docker compose up --build
-```
+![Status](https://img.shields.io/badge/status-em%20desenvolvimento-f59e0b?style=flat-square)
+![Next.js](https://img.shields.io/badge/Next.js-14-000000?style=flat-square&logo=next.js)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-dados%20acadêmicos-4169e1?style=flat-square&logo=postgresql&logoColor=white)
+![Playwright](https://img.shields.io/badge/Playwright-crawler-2eAD33?style=flat-square&logo=playwright&logoColor=white)
 
-## URLs
-- Frontend: http://localhost:3000
-- Backend: http://localhost:8000
-- Health: http://localhost:8000/health
+</div>
 
-## Atualizar base de disciplinas
-Com os containers no ar:
-```bash
-docker compose exec api python manage.py updatedb -a
-```
+![Construtor de grade do Grade Inteligente UnB](docs/images/grade-inteligente-builder.png)
 
-### Fontes suportadas no `updatedb`
-- `--source sigaa` (padrao): tenta scraping real da UnB via SIGAA.
-- `--source sigaa-browser`: usa navegador automatizado (Playwright/Chromium) para extrair do SIGAA.
-- `--source json-url --source-url <URL>`: importa de JSON remoto (schema padrao do projeto, ideal para integrar export da SuaGradeUnB).
-- `--source sample`: dados locais de exemplo.
+## Sobre o Grade Inteligente
 
-Exemplos:
-```bash
-# SIGAA (real) - periodo atual
-docker compose exec api python manage.py updatedb -a --source sigaa --year 2026 --period 1
+O Grade Inteligente nasceu para tornar mais simples uma etapa recorrente da vida
+acadêmica na UnB: transformar uma lista de disciplinas e turmas em uma grade
+semanal que realmente funciona.
 
-# SIGAA com navegador real (mais robusto contra bloqueios de sessao)
-docker compose exec api python manage.py updatedb -a --source sigaa-browser --year 2026 --period 1
+Em vez de alternar entre consultas, anotações e verificações manuais, o estudante
+pode pesquisar ofertas, adicionar turmas e visualizar os horários diretamente na
+semana. Quando duas escolhas ocupam o mesmo período, o conflito aparece na própria
+grade antes que ele vire um problema na matrícula.
 
-# SIGAA com limite de departamentos (debug)
-docker compose exec api python manage.py updatedb -a --source sigaa --year 2026 --period 1 --max-departments 10
+> **O projeto ainda está em desenvolvimento e não possui uma versão pública.**
+> A interface e o fluxo principal já estão sendo construídos, mas os dados,
+> recursos e detalhes de experiência continuam em evolução.
 
-# JSON remoto
-docker compose exec api python manage.py updatedb -a --source json-url --source-url https://exemplo.com/unb-offerings.json
-```
+## O que você encontra
 
-Observacao: se o SIGAA bloquear a consulta automatica no ambiente, o comando usa fallback para `sample` por padrao. Use `--no-fallback` para falhar explicitamente.
+| Área | Recursos |
+| --- | --- |
+| **Busca de turmas** | Pesquisa por código ou nome da disciplina, período letivo e departamento. |
+| **Grade semanal** | Visualização das aulas de segunda a sábado, distribuídas por horário. |
+| **Conflitos** | Identificação automática de turmas que ocupam o mesmo intervalo. |
+| **Detalhes da oferta** | Turma, professor, campus, local e horários reunidos durante a escolha. |
+| **Seleção persistente** | A grade montada permanece salva no navegador para continuar depois. |
+| **Dados acadêmicos** | Ofertas armazenadas em uma base própria, sem consultar o SIGAA a cada busca. |
 
-## Endpoints disponiveis
-- `GET /health`
-- `GET /disciplines?search=...`
-- `GET /disciplines/{id}/classes`
-- `POST /schedule/check-conflicts`
+## Planejamento visual
 
-## Estrutura
-- `api/`: Django + DRF
-- `web/`: Next.js + TypeScript
-- `docker-compose.yml`: orquestracao local
+Cada turma adicionada é posicionada automaticamente nos dias e horários
+correspondentes. A visualização reúne toda a semana em um único quadro e permite
+perceber rapidamente espaços livres, sequências de aulas e sobreposições.
+
+As escolhas também aparecem em uma lista resumida, onde podem ser revisadas ou
+removidas sem perder o contexto da grade.
+
+## Dados sem depender da busca em tempo real
+
+As informações públicas das ofertas são coletadas do SIGAA por um crawler e
+organizadas em PostgreSQL. A aplicação consulta essa base própria, o que mantém a
+busca rápida e evita depender da disponibilidade do sistema acadêmico durante o
+planejamento.
+
+O fluxo de atualização foi pensado para ser executado automaticamente pelo GitHub
+Actions, com controle de intervalo, concorrência reduzida e tentativas em caso de
+falhas temporárias.
+
+## Tecnologia
+
+O Grade Inteligente é construído com **Next.js**, **React**, **TypeScript**,
+**Tailwind CSS** e **PostgreSQL**. A coleta de dados utiliza **Playwright** e
+**Cheerio**, enquanto o **GitHub Actions** automatiza as atualizações periódicas.
+
+## Visão de produto
+
+Hoje o projeto está concentrado em entregar uma experiência clara para pesquisar
+turmas e validar combinações de horário. A direção é evoluir para um espaço de
+planejamento acadêmico que ajude o estudante a comparar alternativas antes da
+matrícula, sem adicionar complexidade ao processo.
+
+Entre os próximos passos estão o refinamento da base de ofertas, melhorias na
+experiência de montagem, mais informações para comparar turmas e a publicação de
+uma primeira versão acessível pela web.
+
+---
+
+<div align="center">
+
+Desenvolvido por [Luidgi Varela](https://github.com/LuidgiVarela).
+
+[Ver o repositório](https://github.com/LuidgiVarela/GradeInteligenteUnB)
+
+</div>
